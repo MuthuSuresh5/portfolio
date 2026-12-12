@@ -18,7 +18,11 @@ const oneLine = (s) => String(s).replace(/[\r\n]+/g, ' ').trim();
 let transporter;
 function getTransporter() {
   if (transporter) return transporter;
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
+  const SMTP_HOST = (process.env.SMTP_HOST || '').trim();
+  const SMTP_PORT = (process.env.SMTP_PORT || '').trim();
+  const SMTP_USER = (process.env.SMTP_USER || '').trim();
+  // Gmail shows App Passwords as "abcd efgh ijkl mnop"; strip spaces/line breaks from copy-paste.
+  const SMTP_PASS = (process.env.SMTP_PASS || '').replace(/\s+/g, '');
   if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) return null;
   const port = Number(SMTP_PORT) || 465;
   transporter = nodemailer.createTransport({
@@ -51,10 +55,10 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'Email service not configured' });
   }
 
-  const to = process.env.CONTACT_TO_EMAIL || process.env.SMTP_USER;
+  const to = (process.env.CONTACT_TO_EMAIL || process.env.SMTP_USER || '').trim();
   try {
     await t.sendMail({
-      from: `"Portfolio Contact" <${process.env.SMTP_USER}>`,
+      from: `"Portfolio Contact" <${(process.env.SMTP_USER || '').trim()}>`,
       to,
       replyTo: `"${oneLine(name).replace(/"/g, '')}" <${oneLine(email)}>`,
       subject: `[Portfolio] ${oneLine(subject)}`.slice(0, 180),
