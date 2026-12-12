@@ -1,0 +1,213 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------- Theme tokens ---------- */
+:root {
+  /* light: ivory & antique gold */
+  --bg: #faf7f0;
+  --bg-elev: #ffffff;
+  --surface: rgb(255 255 255 / 0.75);
+  --surface-strong: #ffffff;
+  --border: rgb(120 90 20 / 0.13);
+  --border-strong: rgb(120 90 20 / 0.24);
+  --text: #17130b;
+  --muted: #5c5446;
+  --faint: #7a7062;
+  --grid: rgb(120 90 20 / 0.06);
+  --brand: #a8801f;
+  --brand-2: #7a5a12;
+  --shadow: 0 1px 2px rgb(60 45 10 / 0.05), 0 10px 28px -14px rgb(60 45 10 / 0.18);
+}
+
+.dark {
+  /* dark: black & gold */
+  --bg: #080808;
+  --bg-elev: #0f0f0f;
+  --surface: rgb(255 255 255 / 0.025);
+  --surface-strong: #121212;
+  --border: rgb(212 175 55 / 0.12);
+  --border-strong: rgb(212 175 55 / 0.26);
+  --text: #f6f1e4;
+  --muted: #a9a294;
+  --faint: #8c8577;
+  --grid: rgb(212 175 55 / 0.035);
+  --brand: #d4af37;
+  --brand-2: #a67c1e;
+  --shadow: 0 1px 0 rgb(212 175 55 / 0.05) inset, 0 24px 48px -28px rgb(0 0 0 / 0.8);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-elev: var(--bg-elev);
+  --color-surface: var(--surface);
+  --color-surface-strong: var(--surface-strong);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-fg: var(--text);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-brand: var(--brand);
+  --color-brand-2: var(--brand-2);
+  --color-ink: #0a0a0a;
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* ---------- Base ---------- */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+::selection {
+  background: rgb(212 175 55 / 0.35);
+}
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Utilities ---------- */
+@utility glass {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--shadow);
+}
+
+@utility text-gradient {
+  background: linear-gradient(100deg, #f7e7a8 0%, #e2bf55 30%, #d4af37 55%, #a67c1e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility bg-grid {
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+@utility container-x {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (width >= 768px) {
+    padding-inline: 2rem;
+  }
+}
+
+/* animated grid drift */
+@keyframes grid-drift {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 56px 56px, 56px 56px; }
+}
+.animate-grid {
+  animation: grid-drift 18s linear infinite;
+}
+
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.animate-float {
+  animation: float-y 6s ease-in-out infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+.caret {
+  animation: blink 1s step-end infinite;
+}
+
+/* flowing dash used by the DevOps pipeline connectors */
+@keyframes dash-flow {
+  to { stroke-dashoffset: -24; }
+}
+.dash-flow {
+  stroke-dasharray: 6 6;
+  animation: dash-flow 1.2s linear infinite;
+}
+
+.mask-fade-b {
+  mask-image: linear-gradient(to bottom, black 60%, transparent);
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(320%); }
+}
+
+/* grid items shouldn't grow past their track because of nowrap/truncated content */
+.grid > * { min-width: 0; }
+
+@keyframes shine {
+  from { transform: translateX(0) skewX(-12deg); }
+  to { transform: translateX(450%) skewX(-12deg); }
+}
+
+/* ---------- developer loader ---------- */
+@keyframes loader-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.6; }
+  50% { transform: translateY(-24px) rotate(4deg); opacity: 1; }
+}
+.loader-float { animation: loader-float 8s ease-in-out infinite; }
+
+@keyframes loader-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+.loader-in { animation: loader-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@keyframes loader-line {
+  from { opacity: 0; transform: translateX(-6px); }
+  to { opacity: 1; transform: none; }
+}
+.loader-line { animation: loader-line 0.3s ease-out both; }
+
+@keyframes loader-chip {
+  from { opacity: 0; transform: translateY(6px) scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+.loader-chip { animation: loader-chip 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* site fades in after the loader (opacity only — a transform here would break the fixed navbar) */
+@keyframes site-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.site-reveal { animation: site-reveal 0.6s ease-out both; }
+
+/* deeper gold gradient on the light (ivory) theme for contrast */
+html:not(.dark) .text-gradient {
+  background: linear-gradient(100deg, #c79a2a 0%, #a8801f 50%, #6f520f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
